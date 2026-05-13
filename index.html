@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Tutoria — AI Study Companion</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:#0a0a10;}
+body{font-family:-apple-system,'Segoe UI',sans-serif;color:#f0eaf8;}
+::-webkit-scrollbar{width:0;height:0;}
+:root{
+  --bg:#0a0a10;--bg2:#111118;--bg3:#18181f;
+  --sur:#1e1e28;--sur2:#26263a;
+  --bdr:#2a2a40;--bdr2:#3a3a5a;
+  --p:#8b5cf6;--p2:#6d28d9;--pl:#c4b5fd;
+  --pink:#ec4899;--pinkl:#f9a8d4;
+  --teal:#14b8a6;--teall:#5eead4;
+  --gold:#f59e0b;--goldl:#fcd34d;
+  --txt:#f0eaf8;--ts:#b8afd4;--tm:#6b6890;
+  --grn:#10b981;--grnl:#6ee7b7;
+  --red:#ef4444;--nav:60px;
+}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
+.scr{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.scr.on{display:flex;}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+
+/* ─── HOME ─── */
+#Shome{background:var(--bg);padding-bottom:calc(var(--nav)+16px);}
+.hpad{padding:0 18px 20px;}
+.hero{text-align:center;padding:24px 8px 16px;}
+.hero-ico{width:68px;height:68px;border-radius:20px;margin:0 auto 11px;background:linear-gradient(135deg,var(--p),var(--pink));display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 8px 28px rgba(139,92,246,.4);animation:fl 3s ease-in-out infinite;}
+@keyframes fl{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.hero h1{font-size:1.6rem;font-weight:800;letter-spacing:-.5px;line-height:1.2;}
+.grad{background:linear-gradient(135deg,var(--pl),var(--pinkl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:.78rem;color:var(--ts);margin-top:6px;line-height:1.5;}
+
+/* Upload */
+.upzone{border:2px dashed var(--bdr2);border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:var(--bg2);margin-bottom:12px;transition:all .2s;}
+.upzone:active,.upzone.drag{border-color:var(--p);background:rgba(139,92,246,.05);}
+.upzone .ui{font-size:2.2rem;margin-bottom:6px;}
+.upzone .ut{font-size:.9rem;font-weight:800;}
+.upzone .us{font-size:.68rem;color:var(--tm);margin-top:3px;}
+.size-note{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:.65rem;font-weight:700;background:rgba(245,158,11,.1);color:var(--goldl);border:1px solid rgba(245,158,11,.18);margin-top:5px;}
+#fileInput{display:none;}
+
+/* Progress */
+.prog-wrap{display:none;margin-top:8px;}
+.prog-wrap.on{display:block;}
+.prog-track{height:5px;background:var(--bdr);border-radius:99px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--p),var(--pink));border-radius:99px;width:0%;transition:width .3s;}
+.prog-lbl{font-size:.65rem;color:var(--tm);margin-top:3px;text-align:center;}
+
+/* API card */
+.api-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:12px;}
+.api-lbl{font-size:.68rem;font-weight:700;color:var(--ts);margin-bottom:6px;}
+.api-row{display:flex;gap:6px;align-items:center;}
+.api-in{flex:1;background:var(--bg3);border:1.5px solid var(--bdr);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:.86rem;font-family:inherit;outline:none;}
+.api-in:focus{border-color:var(--p);}
+.api-eye{width:34px;height:34px;border-radius:9px;border:1px solid var(--bdr);background:var(--bg3);color:var(--tm);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;flex-shrink:0;}
+.api-eye:active{background:var(--sur);}
+.api-ok{font-size:.67rem;font-weight:700;margin-top:4px;}
+.api-ok.ok{color:var(--grn);}
+.api-ok.err{color:var(--red);}
+
+/* Features */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.feat{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:11px 9px;}
+.fi{font-size:1.3rem;margin-bottom:3px;}
+.ft{font-size:.71rem;font-weight:800;}
+.fs{font-size:.61rem;color:var(--tm);margin-top:2px;line-height:1.35;}
+
+/* Section */
+.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.shd-t{font-size:.7rem;font-weight:800;color:var(--tm);text-transform:uppercase;letter-spacing:.4px;}
+
+/* Recent */
+.rec{background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:background .15s;}
+.rec:active{background:var(--sur);}
+.rec-i{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(236,72,153,.12));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.rec-n{font-size:.8rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rec-m{font-size:.63rem;color:var(--tm);margin-top:1px;}
+
+/* ─── READER ─── */
+#Sreader{flex-direction:row;background:var(--bg);}
+.reader-active .bnav{display:none!important;}
+
+/* PDF panel */
+.pdf-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--bdr);position:relative;min-width:0;}
+.pdf-bar{height:44px;background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 7px;gap:4px;flex-shrink:0;}
+.pb-btn{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg3);color:var(--ts);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.pb-btn:active{background:var(--sur);color:var(--pl);}
+.pdf-info{flex:1;text-align:center;font-size:.68rem;font-weight:700;color:var(--ts);}
+.canvas-wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;background:var(--bg);padding:7px;position:relative;}
+#pdfCanvas{max-width:100%;border-radius:6px;box-shadow:0 4px 20px rgba(0,0,0,.6);display:block;}
+.render-badge{position:absolute;top:7px;left:50%;transform:translateX(-50%);background:rgba(139,92,246,.9);color:#fff;font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:99px;z-index:20;display:none;backdrop-filter:blur(6px);}
+.render-badge.on{display:block;}
+.page-nav{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;}
+.pn-btn{width:38px;height:38px;border-radius:11px;border:none;background:rgba(17,17,24,.92);color:var(--txt);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--bdr2);}
+.pn-btn:active{background:var(--p);}
+.pn-btn:disabled{opacity:.3;}
+.zoom-btns{position:absolute;right:6px;bottom:54px;display:flex;flex-direction:column;gap:4px;z-index:10;}
+.z-btn{width:30px;height:30px;border-radius:8px;border:none;background:rgba(17,17,24,.92);color:var(--txt);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--bdr2);}
+.z-btn:active{background:var(--p);}
+.thumb-strip{height:50px;background:var(--bg2);border-top:1px solid var(--bdr);display:flex;gap:4px;overflow-x:auto;padding:5px 6px;align-items:center;flex-shrink:0;scrollbar-width:none;}
+.thumb-strip::-webkit-scrollbar{display:none;}
+.pg-thumb{flex-shrink:0;width:30px;height:40px;border-radius:5px;background:var(--sur);border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--tm);transition:all .15s;}
+.pg-thumb.on{border-color:var(--p);box-shadow:0 0 6px rgba(139,92,246,.4);}
+
+/* AI panel */
+.ai-panel{width:50%;max-width:300px;min-width:220px;display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1);}
+.ai-panel.collapsed{width:42px;min-width:42px;}
+.ai-panel.collapsed .ai-body,.ai-panel.collapsed .ai-foot{display:none;}
+.ai-bar{height:44px;background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 8px;gap:6px;flex-shrink:0;}
+.ai-ava{width:26px;height:26px;border-radius:7px;flex-shrink:0;background:linear-gradient(135deg,var(--p),var(--pink));display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 8px rgba(139,92,246,.35);}
+.ai-title{font-size:.76rem;font-weight:800;flex:1;}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--tm);flex-shrink:0;transition:background .3s;}
+.ai-dot.live{background:var(--grn);box-shadow:0 0 5px var(--grn);animation:dp 2s infinite;}
+.ai-dot.think{background:var(--gold);animation:dp .9s infinite;}
+.ai-dot.listen{background:var(--red);box-shadow:0 0 7px var(--red);animation:dp .6s infinite;}
+@keyframes dp{0%,100%{opacity:1;}50%{opacity:.2;};}
+.col-btn{width:24px;height:24px;border-radius:6px;border:none;background:var(--bg3);color:var(--ts);font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.col-btn:active{background:var(--sur);}
+
+/* Debug log */
+.dbg{font-size:.58rem;color:var(--tm);background:var(--bg3);border-radius:6px;padding:5px 7px;margin-bottom:5px;max-height:60px;overflow-y:auto;border:1px solid var(--bdr);display:none;}
+.dbg.on{display:block;}
+
+.ai-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:5px;}
+.msg{max-width:100%;border-radius:11px;padding:8px 10px;font-size:.75rem;line-height:1.55;animation:mp .16s ease;}
+@keyframes mp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.msg.ai{background:var(--bg3);border:1px solid var(--bdr);color:var(--txt);border-bottom-left-radius:2px;}
+.msg.user{background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;border-bottom-right-radius:2px;align-self:flex-end;}
+.msg.sys{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.14);color:var(--goldl);font-size:.67rem;text-align:center;border-radius:99px;padding:4px 10px;}
+.msg.tx{background:rgba(20,184,166,.07);border:1px solid rgba(20,184,166,.14);color:var(--teall);font-size:.65rem;text-align:center;border-radius:99px;padding:3px 9px;font-style:italic;}
+.msg h4{font-size:.76rem;font-weight:800;color:var(--pl);margin:5px 0 2px;}
+.msg strong{color:var(--teall);}
+.msg em{color:var(--pinkl);}
+.msg ul,.msg ol{padding-left:12px;margin:2px 0;}
+.msg li{margin-bottom:2px;}
+.msg p{margin-bottom:3px;}.msg p:last-child{margin:0;}
+.dots{display:flex;gap:3px;padding:2px 0;}
+.dots span{width:5px;height:5px;border-radius:50%;background:var(--tm);animation:dot 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:.2s;}
+.dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dot{0%,80%,100%{transform:scale(1);}40%{transform:scale(1.5);background:var(--pl);}}
+
+/* AI footer */
+.ai-foot{padding:8px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.lang-row{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);}
+.lang-opt{flex:1;padding:6px 2px;border:none;background:transparent;color:var(--tm);font-size:.64rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;transition:all .14s;}
+.lang-opt.on{background:var(--p);color:#fff;}
+.conn-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(139,92,246,.26);transition:all .14s;}
+.conn-btn:active{transform:scale(.97);}
+.conn-btn.disc{background:linear-gradient(135deg,#7f1d1d,var(--red));box-shadow:none;}
+.conn-btn:disabled{opacity:.5;cursor:not-allowed;}
+.voice-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.voice-btn{width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all .18s;background:linear-gradient(135deg,var(--p),var(--pink));box-shadow:0 4px 16px rgba(139,92,246,.35);}
+.voice-btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+.voice-btn.listen{background:linear-gradient(135deg,var(--red),#ff6b6b);box-shadow:0 4px 18px rgba(239,68,68,.4);animation:vp 1s ease-in-out infinite;}
+.voice-btn.speak{background:linear-gradient(135deg,var(--teal),var(--grn));box-shadow:0 4px 18px rgba(16,185,129,.35);}
+@keyframes vp{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+.voice-btn:active:not(:disabled){transform:scale(.93);}
+.voice-lbl{font-size:.62rem;font-weight:700;color:var(--ts);}
+.viz{display:flex;align-items:center;justify-content:center;gap:2px;height:20px;}
+.viz span{display:block;width:3px;border-radius:99px;background:linear-gradient(to top,var(--p),var(--pink));min-height:3px;animation:vz .7s ease-in-out infinite;}
+.viz span:nth-child(2){animation-delay:.1s;}.viz span:nth-child(3){animation-delay:.2s;}
+.viz span:nth-child(4){animation-delay:.1s;}.viz span:nth-child(5){animation-delay:0s;}
+@keyframes vz{0%,100%{height:3px;}50%{height:16px;}}
+.viz.off{visibility:hidden;}
+.exp-btn{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px;border-radius:9px;border:1px solid var(--bdr2);background:var(--bg3);color:var(--pl);font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .14s;}
+.exp-btn:disabled{opacity:.3;cursor:not-allowed;}
+.exp-btn:active:not(:disabled){background:rgba(139,92,246,.1);}
+.chat-row{display:flex;gap:5px;}
+.chat-in{flex:1;background:var(--bg3);border:1.5px solid var(--bdr);border-radius:10px;padding:8px 10px;color:var(--txt);font-size:.8rem;font-family:inherit;outline:none;resize:none;height:36px;min-height:36px;}
+.chat-in:focus{border-color:var(--p);}
+.chat-send{width:36px;height:36px;border-radius:10px;border:none;background:var(--p);color:#fff;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.chat-send:active{background:var(--p2);}
+.chat-send:disabled{opacity:.35;}
+
+/* ─── SETTINGS ─── */
+#Sset{background:var(--bg);padding-bottom:calc(var(--nav)+16px);}
+.set-pad{padding:0 18px 20px;}
+.set-title{font-size:1rem;font-weight:800;margin:16px 0 12px;}
+.s-grp{background:var(--bg2);border:1px solid var(--bdr);border-radius:13px;margin-bottom:11px;overflow:hidden;}
+.s-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--bdr);}
+.s-row:last-child{border-bottom:none;}
+.s-ico{font-size:.95rem;width:22px;text-align:center;flex-shrink:0;}
+.s-info{flex:1;}
+.s-lbl{font-size:.8rem;font-weight:700;}
+.s-sub{font-size:.62rem;color:var(--tm);margin-top:1px;}
+.toggle{width:38px;height:22px;border-radius:11px;background:var(--bdr);border:none;cursor:pointer;position:relative;transition:background .17s;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .17s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.toggle.on{background:var(--p);}
+.toggle.on::after{transform:translateX(16px);}
+
+/* ─── NAV ─── */
+.bnav{display:flex;background:var(--bg2);border-top:1px solid var(--bdr);height:var(--nav);padding-bottom:env(safe-area-inset-bottom);flex-shrink:0;z-index:80;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:transparent;color:var(--tm);font-size:.54rem;font-weight:700;cursor:pointer;font-family:inherit;padding:5px 0;transition:color .14s;}
+.ni.on{color:var(--pl);}
+.ni-ico{width:32px;height:25px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .14s;}
+.ni.on .ni-ico{background:rgba(139,92,246,.15);}
+
+/* ─── LOADER ─── */
+#loader{display:none;position:fixed;inset:0;background:rgba(10,10,16,.95);z-index:600;flex-direction:column;gap:11px;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+#loader.on{display:flex;}
+.spin{width:42px;height:42px;border-radius:50%;border:3px solid var(--bdr);border-top-color:var(--p);animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-t{font-size:.82rem;font-weight:700;color:var(--ts);}
+.load-s{font-size:.68rem;color:var(--tm);text-align:center;max-width:240px;line-height:1.5;}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:var(--sur2);color:var(--txt);border:1px solid var(--bdr);padding:7px 15px;border-radius:99px;font-size:.72rem;font-weight:600;z-index:700;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.5);animation:tin .16s ease,tout .2s 2.2s ease forwards;pointer-events:none;}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(-7px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+@keyframes tout{to{opacity:0;}}
+
+@media(max-width:480px){
+  #Sreader{flex-direction:column;}
+  .ai-panel{width:100%;max-width:100%;min-width:unset;height:48%;border-right:none;border-top:1px solid var(--bdr);}
+  .ai-panel.collapsed{height:44px;width:100%;}
+}
+
+/* ─── LOG POPUP ─── */
+.log-popup{
+  display:none;position:fixed;inset:0;z-index:900;
+  background:rgba(10,10,16,.97);
+  flex-direction:column;
+  animation:fadeIn .18s ease;
+}
+.log-popup.on{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.log-header{
+  height:52px;background:var(--bg2);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;
+}
+.log-title{font-size:.9rem;font-weight:800;flex:1;color:var(--txt);}
+.log-badge{
+  font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:99px;
+  background:rgba(139,92,246,.15);color:var(--pl);border:1px solid rgba(139,92,246,.2);
+}
+.log-close{
+  width:32px;height:32px;border-radius:9px;border:none;
+  background:var(--bg3);color:var(--ts);font-size:15px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.log-close:active{background:var(--sur);color:var(--pl);}
+.log-toolbar{
+  display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bdr);
+  flex-shrink:0;flex-wrap:wrap;align-items:center;
+}
+.log-filter{
+  display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);
+}
+.lf-btn{
+  padding:5px 10px;border:none;background:transparent;
+  color:var(--tm);font-size:.65rem;font-weight:700;cursor:pointer;
+  font-family:inherit;transition:all .14s;
+}
+.lf-btn.on{background:var(--p);color:#fff;}
+.log-action{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:8px;border:none;
+  font-size:.68rem;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:all .14s;
+}
+.log-action.copy{background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;box-shadow:0 2px 8px rgba(139,92,246,.3);}
+.log-action.copy:active{transform:scale(.96);}
+.log-action.clear-log{background:var(--bg3);border:1px solid var(--bdr);color:var(--ts);}
+.log-action.clear-log:active{background:var(--sur);}
+.log-count{font-size:.62rem;color:var(--tm);margin-left:auto;}
+.log-body{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:10px 14px;font-family:'Menlo','Courier New',monospace;
+  font-size:.67rem;line-height:1.7;
+}
+.log-line{
+  display:flex;gap:8px;padding:3px 0;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.log-line:last-child{border-bottom:none;}
+.log-time{color:var(--tm);flex-shrink:0;min-width:56px;}
+.log-dir{flex-shrink:0;font-weight:800;min-width:18px;}
+.log-dir.out{color:var(--pl);}
+.log-dir.in{color:var(--teall);}
+.log-dir.err{color:var(--red);}
+.log-dir.inf{color:var(--goldl);}
+.log-dir.sys{color:var(--ts);}
+.log-text{flex:1;color:var(--txt);word-break:break-all;white-space:pre-wrap;}
+.log-empty{text-align:center;padding:48px 20px;color:var(--tm);font-size:.78rem;}
+.copy-flash{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--grn);color:#fff;padding:10px 22px;border-radius:99px;
+  font-size:.8rem;font-weight:700;z-index:1000;
+  animation:cfIn .2s ease,cfOut .3s .8s ease forwards;
+  pointer-events:none;
+}
+@keyframes cfIn{from{opacity:0;transform:translate(-50%,-50%) scale(.85);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes cfOut{to{opacity:0;transform:translate(-50%,-50%) scale(.85);}}
+</style>
+</head>
+<body>
+<div class="app" id="APP">
+
+<!-- HOME -->
+<div class="scr scroll on" id="Shome">
+<div class="hpad">
+  <div class="hero">
+    <div class="hero-ico">🎓</div>
+    <h1>Welcome to <span class="grad">Tutoria</span></h1>
+    <p>Upload any PDF. Gemini 3.1 Flash Live<br>talks with you about every page — in real time.</p>
+  </div>
+
+  <div class="upzone" id="upzone" onclick="document.getElementById('fileInput').click()">
+    <div class="ui">📄</div>
+    <div class="ut">Tap to Upload PDF</div>
+    <div class="us">Any size — 300+ pages, 50MB+</div>
+    <div class="size-note">⚡ Smart page-by-page loading · No crash</div>
+    <input type="file" id="fileInput" accept="application/pdf"/>
+  </div>
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
+    <div class="prog-lbl" id="progLbl">Loading…</div>
+  </div>
+
+  <div class="api-card">
+    <div class="api-lbl">🔑 Gemini API Key — saved locally on your device</div>
+    <div class="api-row">
+      <input class="api-in" type="password" id="apiIn" placeholder="Paste from aistudio.google.com" oninput="onKey()"/>
+      <div class="api-eye" onclick="toggleEye()">👁</div>
+    </div>
+    <div id="keyStatus"></div>
+  </div>
+
+  <div class="shd"><div class="shd-t">✨ Features</div></div>
+  <div class="feat-grid">
+    <div class="feat"><div class="fi">🎙️</div><div class="ft">Talk to AI Live</div><div class="fs">Real-time voice — Gemini hears and speaks back instantly</div></div>
+    <div class="feat"><div class="fi">👁️</div><div class="ft">Sees Your Page</div><div class="fs">Gemini looks at whatever page you're on and explains it</div></div>
+    <div class="feat"><div class="fi">📄</div><div class="ft">Any PDF Size</div><div class="fs">300 pages, 50MB — loads page by page, never crashes</div></div>
+    <div class="feat"><div class="fi">🌐</div><div class="ft">Bangla + English</div><div class="fs">Switch language anytime — bilingual AI tutor</div></div>
+  </div>
+
+  <div id="recentWrap" style="display:none;">
+    <div class="shd">
+      <div class="shd-t">📂 Recent PDFs</div>
+      <button onclick="clearRecent()" style="background:none;border:none;color:var(--tm);font-size:.64rem;cursor:pointer;">Clear</button>
+    </div>
+    <div id="recentList"></div>
+  </div>
+</div>
+</div>
+
+<!-- READER -->
+<div class="scr" id="Sreader">
+  <div class="pdf-panel">
+    <div class="pdf-bar">
+      <div class="pb-btn" onclick="closeReader()">←</div>
+      <div class="pdf-info" id="pdfInfo">— / —</div>
+      <div class="pb-btn" onclick="toggleThumbs()">⊞</div>
+      <div class="pb-btn" id="logBtn" onclick="openLogs()" title="View Logs">🐛</div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="pdfCanvas"></canvas>
+      <div class="render-badge" id="renderBadge">Rendering…</div>
+      <div class="zoom-btns">
+        <div class="z-btn" onclick="zoom(1)">＋</div>
+        <div class="z-btn" onclick="zoom(-1)">－</div>
+        <div class="z-btn" onclick="zoomReset()">⊙</div>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" id="btnPrev" onclick="changePage(-1)" disabled>‹</button>
+      <button class="pn-btn" id="btnNext" onclick="changePage(1)" disabled>›</button>
+    </div>
+    <div class="thumb-strip" id="thumbStrip" style="display:none;"></div>
+  </div>
+
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-bar">
+      <div class="ai-ava">🤖</div>
+      <div class="ai-title">Tutoria AI</div>
+      <div class="viz off" id="viz"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="ai-dot" id="aiDot"></div>
+      <div class="col-btn" onclick="togglePanel()">⇄</div>
+    </div>
+    <!-- Debug log (toggle with triple-tap) -->
+    <div class="dbg" id="dbgLog"></div>
+    <div class="ai-body" id="aiBody">
+      <div class="msg sys">Upload a PDF, enter your API key, then connect 🎙️</div>
+    </div>
+    <div class="ai-foot">
+      <div class="lang-row">
+        <button class="lang-opt on" id="lEN" onclick="setLang('en')">English</button>
+        <button class="lang-opt" id="lBN" onclick="setLang('bn')">বাংলা</button>
+        <button class="lang-opt" id="lBI" onclick="setLang('bi')">Both</button>
+      </div>
+      <button class="conn-btn" id="connBtn" onclick="toggleConn()">
+        <span id="connIco">🔗</span><span id="connTxt">Connect to Gemini Live</span>
+      </button>
+      <div class="voice-wrap">
+        <div class="viz off" id="viz2"><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="voice-btn" id="voiceBtn" onclick="toggleMic()" disabled>🎙️</button>
+        <div class="voice-lbl" id="voiceLbl">Tap to Start Listening</div>
+      </div>
+      <button class="exp-btn" id="expBtn" onclick="explainPage()" disabled>📖 Explain This Page</button>
+      <div class="chat-row">
+        <textarea class="chat-in" id="chatIn" placeholder="Type a question…" rows="1"
+          oninput="this.style.height='36px';this.style.height=Math.min(this.scrollHeight,76)+'px'"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendText();}"></textarea>
+        <button class="chat-send" id="sendBtn" onclick="sendText()" disabled>➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="scr scroll" id="Sset">
+<div class="set-pad">
+  <div class="set-title">⚙️ Settings</div>
+  <div class="s-grp">
+    <div class="s-row">
+      <div class="s-ico">🤖</div>
+      <div class="s-info"><div class="s-lbl">AI Model</div><div class="s-sub">gemini-3.1-flash-live-preview (Google Live API)</div></div>
+    </div>
+    <div class="s-row">
+      <div class="s-ico">🔑</div>
+      <div class="s-info"><div class="s-lbl">API Key</div><div class="s-sub" id="sk2">Not set</div></div>
+      <button class="pb-btn" style="width:auto;padding:0 9px;font-size:.68rem;" onclick="goScr('home');setTimeout(()=>document.getElementById('apiIn').focus(),200);">Edit</button>
+    </div>
+    <div class="s-row">
+      <div class="s-ico">📡</div>
+      <div class="s-info"><div class="s-lbl">WebSocket Endpoint</div><div class="s-sub" style="word-break:break-all;">v1beta BidiGenerateContent</div></div>
+    </div>
+  </div>
+  <div class="s-grp">
+    <div class="s-row">
+      <div class="s-ico">📖</div>
+      <div class="s-info"><div class="s-lbl">Auto-Explain on Page Turn</div><div class="s-sub">AI explains when you flip pages</div></div>
+      <button class="toggle" id="t-autoExp" onclick="tog('autoExp')"></button>
+    </div>
+    <div class="s-row">
+      <div class="s-ico">🐛</div>
+      <div class="s-info"><div class="s-lbl">Show Debug Log</div><div class="s-sub">See raw WebSocket messages</div></div>
+      <button class="toggle" id="t-debug" onclick="tog('debug')"></button>
+    </div>
+    <div class="s-row" onclick="clearRecent()" style="cursor:pointer;">
+      <div class="s-ico">🗑️</div>
+      <div class="s-info"><div class="s-lbl" style="color:var(--red);">Clear Recent PDFs</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;font-size:.63rem;color:var(--tm);margin-top:14px;line-height:1.7;">
+    Tutoria v3.1 · gemini-3.1-flash-live-preview<br>
+    Real-time voice + vision · Smart PDF loading
+  </div>
+</div>
+</div>
+
+<!-- NAV -->
+<nav class="bnav" id="BNAV">
+  <button class="ni on" id="Nhome" onclick="goScr('home')"><div class="ni-ico">🏠</div>Home</button>
+  <button class="ni" id="Nreader" onclick="openReader()"><div class="ni-ico">📖</div>Reader</button>
+  <button class="ni" id="Nset" onclick="goScr('set')"><div class="ni-ico">⚙️</div>Settings</button>
+</nav>
+</div>
+
+
+<!-- LOG POPUP -->
+<div class="log-popup" id="logPopup">
+  <div class="log-header">
+    <div class="log-title">🐛 Debug Logs</div>
+    <div class="log-badge" id="logBadge">0 entries</div>
+    <button class="log-close" onclick="closeLogs()">✕</button>
+  </div>
+  <div class="log-toolbar">
+    <div class="log-filter">
+      <button class="lf-btn on" id="lf-all" onclick="setLogFilter('all')">All</button>
+      <button class="lf-btn" id="lf-ws" onclick="setLogFilter('ws')">WebSocket</button>
+      <button class="lf-btn" id="lf-err" onclick="setLogFilter('err')">Errors</button>
+      <button class="lf-btn" id="lf-sys" onclick="setLogFilter('sys')">System</button>
+    </div>
+    <button class="log-action copy" onclick="copyLogs()">📋 Copy All</button>
+    <button class="log-action clear-log" onclick="clearLogs()">🗑 Clear</button>
+  </div>
+  <div class="log-body" id="logBody">
+    <div class="log-empty">No logs yet. Connect to Gemini to see WebSocket activity.</div>
+  </div>
+</div>
+
+<div id="loader"><div class="spin"></div><div class="load-t" id="loadT">Please wait…</div><div class="load-s" id="loadS"></div></div>
+
+<script>
+/* ════════════════════════════════════
+   PDF.js
+════════════════════════════════════ */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ════════════════════════════════════
+   STATE
+════════════════════════════════════ */
+let pdfDoc=null, curPage=1, totalPages=0, zoomSc=1.0;
+let rendering=false, renderTask=null, curB64=null, curFile='';
+let apiKey='', lang='en';
+let cfg={autoExp:false, debug:false};
+
+// WebSocket
+let ws=null, wsReady=false, wsSetupDone=false;
+let micStream=null, micProc=null, micCtx=null, isMic=false;
+let playQ=[], playing=false, playCtx=null;
+let aiPanelOpen=true, curAiMsg=null;
+
+/* ════════════════════════════════════
+   BOOT
+════════════════════════════════════ */
+function init(){
+  apiKey=localStorage.getItem('t_k')||'';
+  cfg=Object.assign({autoExp:false,debug:false},JSON.parse(localStorage.getItem('t_c')||'{}'));
+  if(apiKey){document.getElementById('apiIn').value=apiKey;showKeyStatus(true);}
+  applyCfg(); renderRecent();
+}
+function applyCfg(){
+  document.getElementById('t-autoExp').classList.toggle('on',cfg.autoExp);
+  document.getElementById('t-debug').classList.toggle('on',cfg.debug);
+  document.getElementById('dbgLog').classList.toggle('on',cfg.debug);
+}
+function tog(k){cfg[k]=!cfg[k];saveCfg();applyCfg();}
+function saveCfg(){localStorage.setItem('t_c',JSON.stringify(cfg));}
+
+/* ════════════════════════════════════
+   NAV
+════════════════════════════════════ */
+function goScr(n){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('on'));
+  document.getElementById('S'+n).classList.add('on');
+  const nb=document.getElementById('N'+n); if(nb)nb.classList.add('on');
+  document.getElementById('APP').classList.toggle('reader-active',n==='reader');
+  if(n==='set') document.getElementById('sk2').textContent=apiKey?'Key saved ✓':'Not set';
+}
+function openReader(){if(!pdfDoc){toast('📄 Upload a PDF first!');return;}goScr('reader');}
+function closeReader(){disconnectWS();goScr('home');}
+
+/* ════════════════════════════════════
+   API KEY
+════════════════════════════════════ */
+function onKey(){
+  apiKey=document.getElementById('apiIn').value.trim();
+  localStorage.setItem('t_k',apiKey);
+  showKeyStatus(apiKey.length>20);
+}
+function showKeyStatus(ok){
+  const el=document.getElementById('keyStatus');
+  if(!apiKey){el.innerHTML='';return;}
+  el.innerHTML=`<div class="api-ok ${ok?'ok':'err'}">${ok?'✓ Key saved — ready to connect!':'⚠ Key looks too short'}</div>`;
+}
+function toggleEye(){
+  const i=document.getElementById('apiIn');
+  i.type=i.type==='password'?'text':'password';
+}
+
+/* ════════════════════════════════════
+   RECENT
+════════════════════════════════════ */
+function getRecent(){return JSON.parse(localStorage.getItem('t_r')||'[]');}
+function addRecent(n){
+  let r=getRecent().filter(x=>x.n!==n);
+  r.unshift({n,d:new Date().toLocaleDateString()});
+  localStorage.setItem('t_r',JSON.stringify(r.slice(0,5)));
+}
+function clearRecent(){localStorage.removeItem('t_r');renderRecent();toast('Cleared');}
+function renderRecent(){
+  const r=getRecent();
+  document.getElementById('recentWrap').style.display=r.length?'block':'none';
+  document.getElementById('recentList').innerHTML=r.map(x=>`
+    <div class="rec"><div class="rec-i">📄</div>
+    <div><div class="rec-n">${x.n}</div><div class="rec-m">Opened ${x.d}</div></div></div>`).join('');
+}
+
+/* ════════════════════════════════════
+   PDF UPLOAD — Smart Streaming Load
+════════════════════════════════════ */
+document.getElementById('fileInput').addEventListener('change',e=>{
+  if(e.target.files[0])loadPDF(e.target.files[0]);
+  e.target.value='';
+});
+const uz=document.getElementById('upzone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag');});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+uz.addEventListener('drop',e=>{
+  e.preventDefault();uz.classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type==='application/pdf')loadPDF(f);
+});
+
+async function loadPDF(file){
+  if(!apiKey){toast('⚠️ Enter your API key first!');document.getElementById('apiIn').focus();return;}
+  curFile=file.name;
+  setProg(true,'Reading PDF…',0);
+  try{
+    const objURL=URL.createObjectURL(file);
+    const task=pdfjsLib.getDocument({
+      url:objURL,
+      disableAutoFetch:true,
+      disableStream:false,
+      rangeChunkSize:65536,
+    });
+    task.onProgress=d=>{
+      if(d.total>0) setProg(true,`Loading… ${Math.round(d.loaded/d.total*100)}%`,Math.round(d.loaded/d.total*100));
+    };
+    pdfDoc=await task.promise;
+    URL.revokeObjectURL(objURL);
+    totalPages=pdfDoc.numPages; curPage=1; zoomSc=1.0;
+    setProg(true,'Rendering page 1…',95);
+    addRecent(file.name); renderRecent();
+    await renderPage(1);
+    buildThumbs();
+    setProg(false);
+    goScr('reader');
+    clearAI();
+    addMsg('sys',`📄 <b>${esc(file.name)}</b> — ${totalPages} pages · ${(file.size/1024/1024).toFixed(1)}MB ✅`);
+  }catch(e){
+    setProg(false);
+    toast('❌ '+e.message);
+    console.error(e);
+  }
+}
+function setProg(on,lbl,pct){
+  document.getElementById('progWrap').classList.toggle('on',on);
+  if(on){document.getElementById('progBar').style.width=(pct||0)+'%';document.getElementById('progLbl').textContent=lbl||'Loading…';}
+}
+
+/* ════════════════════════════════════
+   PDF RENDER — One Page At A Time
+════════════════════════════════════ */
+async function renderPage(n){
+  if(!pdfDoc||rendering)return;
+  rendering=true; curB64=null;
+  document.getElementById('renderBadge').classList.add('on');
+  if(renderTask){try{renderTask.cancel();}catch(e){} renderTask=null;}
+  try{
+    const page=await pdfDoc.getPage(n);
+    const wrap=document.getElementById('canvasWrap');
+    const avail=wrap.clientWidth-14;
+    const vp0=page.getViewport({scale:1});
+    const s=Math.min(avail/vp0.width,2.5)*zoomSc;
+    const vp=page.getViewport({scale:s});
+    const canvas=document.getElementById('pdfCanvas');
+    const ctx=canvas.getContext('2d');
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=vp.width*dpr; canvas.height=vp.height*dpr;
+    canvas.style.width=vp.width+'px'; canvas.style.height=vp.height+'px';
+    ctx.scale(dpr,dpr);
+    renderTask=page.render({canvasContext:ctx,viewport:vp});
+    await renderTask.promise;
+    curB64=canvas.toDataURL('image/jpeg',.8).split(',')[1];
+    page.cleanup();
+    document.getElementById('pdfInfo').textContent=`${n} / ${totalPages}`;
+    document.getElementById('btnPrev').disabled=n<=1;
+    document.getElementById('btnNext').disabled=n>=totalPages;
+    highlightThumb();
+  }catch(e){if(e.name!=='RenderingCancelledException'){toast('Render: '+e.message);console.error(e);}}
+  document.getElementById('renderBadge').classList.remove('on');
+  rendering=false; renderTask=null;
+}
+
+async function changePage(d){
+  const np=curPage+d;
+  if(np<1||np>totalPages)return;
+  curPage=np;
+  await renderPage(curPage);
+  if(cfg.autoExp&&wsSetupDone)explainPage();
+}
+async function gotoPage(n){curPage=n;await renderPage(n);if(cfg.autoExp&&wsSetupDone)explainPage();}
+function zoom(d){zoomSc=Math.min(Math.max(zoomSc+d*.25,.5),4);renderPage(curPage);}
+function zoomReset(){zoomSc=1;renderPage(curPage);}
+function buildThumbs(){
+  const strip=document.getElementById('thumbStrip');strip.innerHTML='';
+  for(let i=1;i<=totalPages;i++){
+    const d=document.createElement('div');d.className='pg-thumb'+(i===1?' on':'');
+    d.textContent=i;d.dataset.p=i;d.onclick=()=>gotoPage(i);strip.appendChild(d);
+  }
+}
+function highlightThumb(){
+  document.querySelectorAll('.pg-thumb').forEach(t=>t.classList.toggle('on',+t.dataset.p===curPage));
+  document.querySelector('.pg-thumb.on')?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function toggleThumbs(){const s=document.getElementById('thumbStrip');s.style.display=s.style.display==='none'?'flex':'none';}
+function togglePanel(){aiPanelOpen=!aiPanelOpen;document.getElementById('aiPanel').classList.toggle('collapsed',!aiPanelOpen);}
+
+/* ════════════════════════════════════
+   AI CHAT UI
+════════════════════════════════════ */
+function clearAI(){document.getElementById('aiBody').innerHTML='';}
+function addMsg(type,html,sc=true){
+  const b=document.getElementById('aiBody');
+  const d=document.createElement('div');d.className='msg '+type;d.innerHTML=html;
+  b.appendChild(d);if(sc)b.scrollTop=b.scrollHeight;return d;
+}
+function showTyping(){
+  const b=document.getElementById('aiBody');
+  if(document.getElementById('typing'))return;
+  const d=document.createElement('div');d.className='msg ai';d.id='typing';
+  d.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+function hideTyping(){document.getElementById('typing')?.remove();}
+function setDot(s){document.getElementById('aiDot').className='ai-dot'+(s?' '+s:'');}
+function setViz(on){['viz','viz2'].forEach(id=>document.getElementById(id).classList.toggle('off',!on));}
+/* ════════════════════════════════════
+   LOG SYSTEM
+════════════════════════════════════ */
+const LOGS = []; // { time, dir, text, type }
+let logFilter = 'all';
+
+function dbg(msg, type='sys'){
+  const now = new Date();
+  const time = now.toTimeString().slice(0,8)+'.'+String(now.getMilliseconds()).padStart(3,'0');
+  // Determine direction/type from message prefix
+  let dir = 'inf';
+  if(msg.startsWith('←')) dir = 'in';
+  else if(msg.startsWith('→')) dir = 'out';
+  else if(msg.toLowerCase().includes('error')||msg.includes('❌')) dir = 'err';
+  else if(msg.includes('WS closed')||msg.includes('WS open')||msg.includes('Connecting')) dir = 'ws';
+  else if(type==='err') dir = 'err';
+  LOGS.push({ time, dir, text: msg });
+  // Update badge
+  document.getElementById('logBadge').textContent = LOGS.length + ' entr' + (LOGS.length===1?'y':'ies');
+  // Flash log button if popup is closed
+  const logBtn = document.getElementById('logBtn');
+  if(logBtn && !document.getElementById('logPopup').classList.contains('on')){
+    logBtn.style.color = 'var(--pl)';
+    clearTimeout(logBtn._t);
+    logBtn._t = setTimeout(()=>{ logBtn.style.color=''; }, 600);
+  }
+  // If popup is open, re-render
+  if(document.getElementById('logPopup').classList.contains('on')) renderLogs();
+  // Also keep the small inline debug log
+  if(cfg.debug){
+    const el=document.getElementById('dbgLog');
+    if(el){ el.textContent=el.textContent.split('\n').slice(-8).join('\n')+'\n'+msg; el.scrollTop=el.scrollHeight; }
+  }
+}
+
+function openLogs(){
+  document.getElementById('logPopup').classList.add('on');
+  renderLogs();
+}
+function closeLogs(){
+  document.getElementById('logPopup').classList.remove('on');
+}
+function setLogFilter(f){
+  logFilter = f;
+  ['all','ws','err','sys'].forEach(x=>document.getElementById('lf-'+x).classList.toggle('on',x===f));
+  renderLogs();
+}
+function clearLogs(){
+  LOGS.length = 0;
+  document.getElementById('logBadge').textContent = '0 entries';
+  renderLogs();
+}
+function renderLogs(){
+  const body = document.getElementById('logBody');
+  let filtered = LOGS;
+  if(logFilter === 'ws') filtered = LOGS.filter(l => l.dir==='in'||l.dir==='out'||l.dir==='ws');
+  if(logFilter === 'err') filtered = LOGS.filter(l => l.dir==='err');
+  if(logFilter === 'sys') filtered = LOGS.filter(l => l.dir==='inf'||l.dir==='sys'||l.dir==='ws');
+  if(!filtered.length){
+    body.innerHTML = '<div class="log-empty">No logs' + (logFilter!=='all'?' for this filter':' yet') + '.</div>';
+    return;
+  }
+  const dirLabel = { in:'←', out:'→', err:'!!', inf:'ℹ', ws:'⚡', sys:'ℹ' };
+  body.innerHTML = filtered.map(l => `
+    <div class="log-line">
+      <span class="log-time">${l.time}</span>
+      <span class="log-dir ${l.dir}">${dirLabel[l.dir]||'·'}</span>
+      <span class="log-text">${esc(l.text)}</span>
+    </div>`).join('');
+  body.scrollTop = body.scrollHeight;
+}
+async function copyLogs(){
+  const lines = LOGS.map(l => `[${l.time}] ${l.dir==='in'?'←':l.dir==='out'?'→':'·'} ${l.text}`).join('\n');
+  const header = `=== Tutoria Debug Logs ===\nTime: ${new Date().toISOString()}\nTotal entries: ${LOGS.length}\nModel: models/gemini-3.1-flash-live-preview\n${'='.repeat(40)}\n\n`;
+  const full = header + (lines || 'No logs recorded.');
+  try{
+    await navigator.clipboard.writeText(full);
+    showCopyFlash('✅ Logs copied to clipboard!');
+  }catch(e){
+    // Fallback for mobile browsers that restrict clipboard
+    const ta = document.createElement('textarea');
+    ta.value = full; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); showCopyFlash('✅ Copied!'); }
+    catch(e2){ showCopyFlash('❌ Copy failed — try a different browser'); }
+    document.body.removeChild(ta);
+  }
+}
+function showCopyFlash(msg){
+  const el = document.createElement('div');
+  el.className = 'copy-flash'; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+
+/* ════════════════════════════════════
+   LANGUAGE
+════════════════════════════════════ */
+function setLang(l){
+  lang=l;
+  ['EN','BN','BI'].forEach(x=>document.getElementById('l'+x).classList.remove('on'));
+  document.getElementById('l'+(l==='en'?'EN':l==='bn'?'BN':'BI')).classList.add('on');
+}
+function langInstr(){
+  if(lang==='en')return 'Always respond in clear English.';
+  if(lang==='bn')return 'সম্পূর্ণ বাংলায় উত্তর দাও। Respond in Bangla only.';
+  return 'Respond in BOTH English then Bangla (বাংলা). First give English summary, then full Bangla explanation.';
+}
+
+/* ════════════════════════════════════
+   GEMINI LIVE API — RAW WEBSOCKET
+   ─────────────────────────────────
+   CONFIRMED CORRECT FORMAT (from docs):
+   • URL: wss://generativelanguage.googleapis.com/ws/
+           google.ai.generativelanguage.v1beta.GenerativeService
+           .BidiGenerateContent?key=API_KEY
+   • First message key: "setup" (NOT "config")
+   • model format: "models/gemini-3.1-flash-live-preview"
+   • responseModalities inside generationConfig
+   • Wait for setupComplete before sending anything else
+   • realtimeInput.video for image frames
+   • realtimeInput.audio for PCM 16kHz
+   • realtimeInput.text for text input
+════════════════════════════════════ */
+const WS_URL = key =>
+  `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`;
+
+const MODEL = 'models/gemini-3.1-flash-live-preview';
+
+function buildSetup(){
+  return {
+    setup: {
+      model: MODEL,
+      generationConfig: {
+        responseModalities: ['AUDIO'], // TEXT causes 1011 on gemini-3.1-flash-live-preview — use AUDIO only
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'Aoede' }
+          }
+        }
+      },
+      systemInstruction: {
+        parts: [{
+          text: `You are Tutoria, a warm and brilliant AI tutor in a live voice conversation with a student.
+
+The student is studying: "${curFile}" (${totalPages} pages total), currently on page ${curPage}.
+
+When the student shares a page image with you:
+- Read and analyze everything visible on that page
+- Break down every paragraph, term, formula, and diagram step by step
+- Use simple, encouraging language — be patient and supportive
+- Keep voice responses natural and conversational (not too long)
+- If asked a question, answer based on what you see on the page
+
+${langInstr()}`
+        }]
+      },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {}
+    }
+  };
+}
+
+async function connectWS(){
+  if(!apiKey){toast('⚠️ Enter your Gemini API key first!');return;}
+  if(!pdfDoc){toast('📄 Load a PDF first!');return;}
+
+  setConnUI('connecting');
+  addMsg('sys','🔗 Connecting to Gemini 3.1 Flash Live…');
+  dbg('Connecting to WS…');
+
+  try{
+    ws = new WebSocket(WS_URL(apiKey));
+
+    ws.onopen = () => {
+      dbg('WS open — sending setup');
+      const setupMsg = buildSetup();
+      ws.send(JSON.stringify(setupMsg));
+      dbg('Setup sent: '+JSON.stringify(setupMsg).slice(0,80)+'…');
+    };
+
+    ws.onmessage = async e => {
+      let raw = e.data;
+      // Handle both text and binary responses
+      if(raw instanceof Blob) raw = await raw.text();
+      if(raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+      let msg;
+      try{ msg = JSON.parse(raw); }
+      catch(err){ dbg('JSON parse error: '+err.message); return; }
+      dbg('← '+JSON.stringify(msg).slice(0,100));
+      await handleWsMsg(msg);
+    };
+
+    ws.onerror = err => {
+      console.error('WS error',err);
+      dbg('WS error: '+JSON.stringify(err));
+      addMsg('sys','❌ WebSocket error. Check your API key and internet connection.');
+      setConnUI('idle'); wsReady=false; wsSetupDone=false;
+    };
+
+    ws.onclose = ev => {
+      dbg(`WS closed: code=${ev.code} reason=${ev.reason}`);
+      if(ev.code===1008) addMsg('sys','❌ Connection rejected (1008). Check API key or model availability.');
+      else if(ev.code===1006) addMsg('sys','❌ Connection lost unexpectedly. Check internet connection.');
+      else if(wsSetupDone) addMsg('sys','⚠️ Session ended. Reconnect to continue.');
+      wsReady=false; wsSetupDone=false;
+      setConnUI('idle'); setDot(''); setViz(false);
+      enableControls(false);
+      if(isMic) stopMic();
+    };
+
+  }catch(e){
+    addMsg('sys','❌ '+e.message);
+    dbg('Connect error: '+e.message);
+    setConnUI('idle');
+  }
+}
+
+async function handleWsMsg(msg){
+  /* ── Setup Complete ── */
+  if(msg.setupComplete !== undefined){
+    wsSetupDone = true;
+    wsReady = true;
+    setConnUI('connected');
+    setDot('live');
+    dbg('← setupComplete ✅');
+    addMsg('sys','✅ Connected! Tap 🎙️ to talk, or tap 📖 to explain this page.');
+    await sendFrame(); // send current page as context
+    return;
+  }
+
+  const sc = msg.serverContent;
+  if(sc){
+
+    /* ── Interrupted (user barged in while mic is ON) ── */
+    if(sc.interrupted){
+      playQ=[]; playing=false; audioBuf=[];
+      // Remove 'speak' class but keep 'listen' if mic is still on
+      const vb = document.getElementById('voiceBtn');
+      vb.classList.remove('speak');
+      if(isMic){ vb.classList.add('listen'); vb.textContent='⏹'; }
+      curAiMsg=null;
+      setDot(isMic?'listen':'live');
+      setViz(isMic); // keep viz on if mic is still streaming
+      dbg('← interrupted — cleared playback');
+      return;
+    }
+
+    /* ── Audio chunks from model ── */
+    if(sc.modelTurn?.parts){
+      for(const part of sc.modelTurn.parts){
+        if(part.inlineData?.mimeType?.startsWith('audio/')){
+          const f32 = b64ToF32(part.inlineData.data);
+          playQ.push(f32);
+          dbg('← audio chunk ' + f32.length + ' samples');
+          if(!playing) playAudio();
+        }
+        // NOTE: gemini-3.1-flash-live-preview with AUDIO modality does NOT
+        // send part.text — text comes via outputAudioTranscription instead.
+        // We keep this here just in case future model versions do send it.
+        if(typeof part.text === 'string' && part.text){
+          dbg('← part.text: ' + part.text.slice(0,60));
+          appendAIText(part.text);
+        }
+      }
+    }
+
+    /* ── Input transcription (what YOU said via mic) ── */
+    if(sc.inputTranscription?.text){
+      const t = sc.inputTranscription.text.trim();
+      if(t){ addMsg('tx','🎙️ '+esc(t)); dbg('← inputTranscription: '+t.slice(0,60)); }
+    }
+
+    /* ── Output transcription (what AI said — primary text source) ── */
+    if(sc.outputTranscription?.text){
+      const t = sc.outputTranscription.text;
+      dbg('← outputTranscription: '+t.slice(0,60));
+      appendAIText(t);
+    }
+
+    /* ── Turn complete ── */
+    if(sc.turnComplete){
+      curAiMsg=null;
+      if(!isMic){ setDot('live'); setViz(false); }
+      hideTyping();
+      dbg('← turnComplete');
+    }
+  }
+
+  /* ── Tool calls — respond immediately so session doesn't hang ── */
+  if(msg.toolCall){
+    dbg('← toolCall (sending empty response)');
+    wsSend({toolResponse:{functionResponses:[]}});
+  }
+
+  /* ── Session resumption / GoAway signals ── */
+  if(msg.goAway){ dbg('← goAway — server closing soon'); }
+  if(msg.sessionResumptionUpdate){ dbg('← sessionResumptionUpdate'); }
+}
+
+/* ── Send current page as image frame ── */
+async function sendFrame(){
+  if(!curB64||!ws||ws.readyState!==WebSocket.OPEN)return;
+  wsSend({ realtimeInput:{ video:{ data:curB64, mimeType:'image/jpeg' } } });
+  dbg('→ sent page frame ('+Math.round(curB64.length/1024)+'KB)');
+}
+
+/* ── Explain current page ── */
+async function explainPage(){
+  if(!wsSetupDone){toast('⚠️ Connect to Gemini first!');return;}
+  if(!curB64){toast('⚠️ Page not ready yet');return;}
+  showTyping(); setDot('think');
+  await sendFrame();
+  setTimeout(()=>{
+    if(ws?.readyState===WebSocket.OPEN){
+      wsSend({ realtimeInput:{ text:`Please explain everything on this page (page ${curPage} of ${totalPages}) thoroughly. Break down every concept, formula, and term so the student understands completely.` } });
+    }
+  },250);
+}
+
+/* ── Send text message ── */
+function sendText(){
+  const inp=document.getElementById('chatIn');
+  const txt=inp.value.trim(); if(!txt)return;
+  if(!wsSetupDone){toast('⚠️ Connect first!');return;}
+  inp.value=''; inp.style.height='36px';
+  addMsg('user',esc(txt));
+  showTyping(); setDot('think');
+  sendFrame();
+  setTimeout(()=>{
+    if(ws?.readyState===WebSocket.OPEN){
+      wsSend({ realtimeInput:{ text:txt } });
+    }
+  },150);
+}
+
+/* ── Safe send helper ── */
+function wsSend(obj){
+  if(!ws||ws.readyState!==WebSocket.OPEN){ dbg('wsSend: not open'); return; }
+  const str=JSON.stringify(obj);
+  ws.send(str);
+}
+
+/* ════════════════════════════════════
+   MICROPHONE — TOGGLE ON/OFF
+   Click 1 → starts, keeps streaming forever
+   Click 2 → stops
+   Click 3 → starts again … and so on
+════════════════════════════════════ */
+async function toggleMic(){
+  if(isMic){
+    stopMic();
+  } else {
+    await startMic();
+  }
+}
+
+async function startMic(){
+  if(!wsSetupDone){ toast('⚠️ Connect to Gemini first!'); return; }
+  try{
+    // Request mic access
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio:{
+        sampleRate: 16000,
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    });
+
+    // Audio context at 16kHz to match Gemini's input requirement
+    micCtx = new (window.AudioContext||window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = micCtx.createMediaStreamSource(micStream);
+
+    // Process audio in 4096-sample chunks (~256ms at 16kHz) and stream to Gemini
+    micProc = micCtx.createScriptProcessor(4096, 1, 1);
+    micProc.onaudioprocess = ev => {
+      if(!ws || ws.readyState !== WebSocket.OPEN) return;
+      const f32 = ev.inputBuffer.getChannelData(0);
+      const pcm = f32ToPCM16(f32);
+      const b64 = ab2b64(pcm.buffer);
+      wsSend({ realtimeInput:{ audio:{ data: b64, mimeType: 'audio/pcm;rate=16000' } } });
+    };
+
+    src.connect(micProc);
+    micProc.connect(micCtx.destination);
+
+    isMic = true;
+
+    // Update button UI — red pulsing = actively listening
+    const vb = document.getElementById('voiceBtn');
+    vb.classList.remove('speak');
+    vb.classList.add('listen');
+    vb.textContent = '⏹';
+
+    document.getElementById('voiceLbl').textContent = 'Listening… Tap to Stop';
+    setDot('listen');
+    setViz(true);
+    dbg('Mic ON — streaming audio to Gemini');
+
+  } catch(e){
+    toast('🎙️ Mic error: ' + e.message);
+    dbg('Mic error: ' + e.message);
+  }
+}
+
+function stopMic(){
+  // Tear down mic pipeline
+  if(micProc){ micProc.disconnect(); micProc = null; }
+  if(micStream){ micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if(micCtx){ micCtx.close(); micCtx = null; }
+
+  isMic = false;
+
+  // Reset button UI — back to idle mic icon
+  const vb = document.getElementById('voiceBtn');
+  vb.classList.remove('listen', 'speak');
+  vb.textContent = '🎙️';
+
+  document.getElementById('voiceLbl').textContent = 'Tap to Start Listening';
+  setDot(wsSetupDone ? 'live' : '');
+  setViz(false);
+  dbg('Mic OFF');
+}
+
+/* ════════════════════════════════════
+   AUDIO PLAYBACK — 24kHz PCM from Gemini
+   Using ScriptProcessor for smooth streaming
+════════════════════════════════════ */
+let playNode = null, playSrc = null, audioBuf = [];
+
+async function playAudio(){
+  if(playing||playQ.length===0)return;
+  playing=true; setViz(true);
+  document.getElementById('voiceBtn').classList.add('speak');
+  
+  if(!playCtx||playCtx.state==='closed'){
+    playCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+  }
+  // Resume AudioContext if suspended (browser autoplay policy)
+  if(playCtx.state==='suspended'){
+    try{await playCtx.resume();}catch(e){dbg('AudioContext resume error: '+e.message);}
+  }
+  
+  // Use ScriptProcessor for smooth continuous playback
+  const CHUNK = 4096;
+  if(!playNode){
+    playNode = playCtx.createScriptProcessor(CHUNK, 0, 1);
+    playNode.onaudioprocess = e => {
+      const out = e.outputBuffer.getChannelData(0);
+      let i = 0;
+      while(i < CHUNK && audioBuf.length > 0){
+        const buf = audioBuf[0];
+        out[i++] = buf.pos < buf.data.length ? buf.data[buf.pos++] : 0;
+        if(buf.pos >= buf.data.length) audioBuf.shift();
+      }
+      // Fill rest with silence if no data
+      while(i < CHUNK) out[i++] = 0;
+      
+      // Check if we've run out of audio
+      if(audioBuf.length === 0 && playQ.length === 0){
+        // Buffer empty - schedule check after this chunk finishes
+        setTimeout(()=>{
+          if(audioBuf.length === 0 && playQ.length === 0 && playing){
+            playing = false;
+            const vb = document.getElementById('voiceBtn');
+            vb.classList.remove('speak');
+            if(isMic){
+              vb.classList.add('listen');
+              vb.textContent = '⏹';
+              setDot('listen');
+              setViz(true);
+            } else {
+              vb.textContent = '🎙️';
+              setDot(wsSetupDone?'live':'');
+              setViz(false);
+            }
+          }
+        }, CHUNK / 24000 * 1000);
+      }
+    };
+    playNode.connect(playCtx.destination);
+  }
+  
+  // Feed all queued chunks to the buffer
+  while(playQ.length > 0){
+    const f32 = playQ.shift();
+    audioBuf.push({ data: f32, pos: 0 });
+  }
+}
+
+/* ════════════════════════════════════
+   AI TEXT STREAMING
+════════════════════════════════════ */
+function appendAIText(text){
+  hideTyping();
+  if(!curAiMsg){curAiMsg=addMsg('ai','');}
+  curAiMsg._r=(curAiMsg._r||'')+text;
+  curAiMsg.innerHTML=fmtMd(esc(curAiMsg._r));
+  document.getElementById('aiBody').scrollTop=document.getElementById('aiBody').scrollHeight;
+}
+
+/* ════════════════════════════════════
+   CONNECT / DISCONNECT
+════════════════════════════════════ */
+function toggleConn(){
+  if(wsReady||ws){disconnectWS();}
+  else{connectWS();}
+}
+function disconnectWS(){
+  stopMic();
+  playQ=[]; playing=false; audioBuf=[];
+  if(playNode){ try{playNode.disconnect();}catch(e){} playNode=null; }
+  if(ws){
+    try{ws.close(1000,'User disconnected');}catch(e){}
+    ws=null;
+  }
+  wsReady=false; wsSetupDone=false;
+  setConnUI('idle'); setDot(''); setViz(false);
+  enableControls(false);
+}
+function setConnUI(state){
+  const btn=document.getElementById('connBtn');
+  const ico=document.getElementById('connIco');
+  const txt=document.getElementById('connTxt');
+  if(state==='idle'){
+    btn.className='conn-btn'; btn.disabled=false;
+    ico.textContent='🔗'; txt.textContent='Connect to Gemini Live';
+    enableControls(false);
+  }else if(state==='connecting'){
+    btn.className='conn-btn'; btn.disabled=true;
+    ico.textContent='⏳'; txt.textContent='Connecting…';
+    enableControls(false);
+  }else if(state==='connected'){
+    btn.className='conn-btn disc'; btn.disabled=false;
+    ico.textContent='⏹'; txt.textContent='Disconnect';
+    enableControls(true);
+  }
+}
+function enableControls(on){
+  document.getElementById('voiceBtn').disabled=!on;
+  document.getElementById('expBtn').disabled=!on;
+  document.getElementById('sendBtn').disabled=!on;
+}
+
+/* ════════════════════════════════════
+   PCM HELPERS
+════════════════════════════════════ */
+function f32ToPCM16(f32){
+  const b=new Int16Array(f32.length);
+  for(let i=0;i<f32.length;i++) b[i]=Math.max(-32768,Math.min(32767,f32[i]*32768));
+  return b;
+}
+function b64ToF32(b64){
+  const bin=atob(b64), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  const pcm=new Int16Array(bytes.buffer), f32=new Float32Array(pcm.length);
+  for(let i=0;i<pcm.length;i++) f32[i]=pcm[i]/32768;
+  return f32;
+}
+function ab2b64(buf){
+  const bytes=new Uint8Array(buf); let s='';
+  bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s);
+}
+
+/* ════════════════════════════════════
+   MARKDOWN FORMATTER
+════════════════════════════════════ */
+function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtMd(h){
+  return h
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^#{1,3}\s*(.+)$/gm,'<h4>$1</h4>')
+    .replace(/\n\n+/g,'<br><br>').replace(/\n/g,'<br>');
+}
+
+/* ════════════════════════════════════
+   SWIPE + KEYBOARD
+════════════════════════════════════ */
+let tx=null,ty=null;
+document.getElementById('canvasWrap').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.getElementById('canvasWrap').addEventListener('touchend',e=>{
+  if(tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){dx<0?changePage(1):changePage(-1);}
+  tx=null;
+},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('Sreader').classList.contains('on'))return;
+  if(e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight')changePage(1);
+  if(e.key==='ArrowLeft')changePage(-1);
+  if(e.key==='+')zoom(1); if(e.key==='-')zoom(-1);
+});
+
+/* ════════════════════════════════════
+   TOAST
+════════════════════════════════════ */
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+
+/* BOOT */
+init();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fb148c18b14bd75',t:'MTc3ODY3MTMzNA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
